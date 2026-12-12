@@ -165,15 +165,27 @@
     width: min(520px, 92vw); border: 3px solid var(--accent);
   }
   .modal h3 { font-size: 24px; margin-bottom: 16px; }
+  .modal-sub { color: var(--muted); font-size: 16px; margin: -8px 0 14px; }
   .label-card {
-    border: 2px solid var(--text); border-radius: 10px; padding: 16px;
-    font-size: 19px;
+    aspect-ratio: 58 / 40; width: 100%;
+    border: 2px solid #000; border-radius: 6px; padding: 10px 12px;
+    background: #fff; color: #000;
+    display: flex; flex-direction: column; justify-content: space-between;
   }
+  .lab-top { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 800; }
+  .lab-contour { border: 2px solid #000; border-radius: 4px; padding: 2px 10px; }
+  .lab-name { font-size: 21px; font-weight: 900; text-align: center; text-transform: uppercase; line-height: 1.15; }
+  .lab-fields { display: flex; gap: 8px; justify-content: center; font-size: 14px; font-weight: 700; }
+  .lab-fields span { background: #e8e8e8; padding: 2px 10px; border-radius: 4px; }
   .barcode {
-    height: 52px; margin-top: 12px;
+    height: 38px;
     background: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 6px, #000 6px 7px, transparent 7px 11px);
-    border-radius: 4px;
   }
+  .lab-num { text-align: center; font-size: 14px; letter-spacing: 1px; margin-top: 2px; }
+  .lab-samples { display: flex; gap: 8px; margin-top: 14px; }
+  .lab-samples figure { flex: 1; margin: 0; text-align: center; }
+  .lab-samples img { width: 100%; border: 1px solid var(--line); border-radius: 6px; }
+  .lab-samples figcaption { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .modal .row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 22px; }
 </style>
 </head>
@@ -238,12 +250,14 @@
 <div class="overlay" id="overlay">
   <div class="modal">
     <h3>🖨 Предпросмотр этикеток</h3>
-    <div class="label-card">
-      <b>С25-1041</b> · СОЮЗ25<br>
-      Шайба регулировочная Ø30 / 1.05 мм<br>
-      Кол-во: 1 шт · ячейка B-04
-      <div class="barcode"></div>
-      <div style="margin-top:8px; color:var(--muted); font-size:16px">Учёт: списание со склада · партия 12.12</div>
+    <div class="modal-sub">Термопринтер · ч/б · этикетка 58×40 мм · маркер контура в верхнем поле</div>
+    <div class="label-card" id="labelPreview"></div>
+    <div class="lab-samples">
+      <figure><img src="img/labels/etiketka-ozon.jpg" alt=""><figcaption>OZON</figcaption></figure>
+      <figure><img src="img/labels/etiketka-wb.jpg" alt=""><figcaption>WB</figcaption></figure>
+      <figure><img src="img/labels/etiketka-cdek.jpg" alt=""><figcaption>СДЭК</figcaption></figure>
+      <figure><img src="img/labels/etiketka-samovyvoz.jpg" alt=""><figcaption>САМОВЫВОЗ</figcaption></figure>
+      <figure><img src="img/labels/etiketka-prochie.jpg" alt=""><figcaption>ПРОЧИЕ</figcaption></figure>
     </div>
     <div class="row">
       <button class="act secondary" id="mCancel">Отмена</button>
@@ -254,13 +268,14 @@
 
 <script>
   const ORDERS = [
-    { id:"С25-1041", store:"soyuz",  name:"Шайба регулировочная Ø30 / 1.05 мм", qty:12, spec:"зип-пакеты, 3 ячейки", due:null, img:null },
-    { id:"С25-1042", store:"soyuz",  name:"Цилиндр 75.00",                      qty:1,  spec:"зип-пакет, 1 ячейка",  due:null, img:null },
-    { id:"GMS-887",  store:"gms",    name:"Наушники AirPods 2, БЕЛЫЕ",          qty:2,  spec:"транспортный пакет",   due:null, img:"img/airpods-2-white.jpg" },
-    { id:"GMS-890",  store:"gms",    name:"Триммер Vintage T-9",                qty:1,  spec:"транспортный пакет",   due:"до 16:00", img:"img/trimmer-vintage-t9.jpg" },
-    { id:"GMS-893",  store:"gms",    name:"Триммер 10 Heads",                   qty:1,  spec:"транспортный пакет",   due:null, img:"img/trimmer-10-heads.jpg" },
-    { id:"KM-56",    store:"kmarket",name:"УШМ Bosch 230 · 5.5 кг",             qty:1,  spec:"коробка, брендирование", due:null, img:null },
-    { id:"МОЙ-312",  store:"mine",   name:"Чехол iPhone",                       qty:4,  spec:"WB-этикетка",          due:null, img:null }
+    { id:"С25-1041", store:"soyuz",  name:"Шайба регулировочная Ø30 / 1.05 мм", qty:12, spec:"зип-пакеты, 3 ячейки", due:null, img:null, contour:"WB" },
+    { id:"С25-1042", store:"soyuz",  name:"Цилиндр 75.00",                      qty:1,  spec:"зип-пакет, 1 ячейка",  due:null, img:null, contour:"СДЭК" },
+    { id:"GMS-887",  store:"gms",    name:"Наушники AirPods 2, БЕЛЫЕ",          qty:2,  spec:"транспортный пакет",   due:null, img:"img/airpods-2-white.jpg", contour:"OZON" },
+    { id:"GMS-890",  store:"gms",    name:"Триммер Vintage T-9",                qty:1,  spec:"транспортный пакет",   due:"до 16:00", img:"img/trimmer-vintage-t9.jpg", contour:"WB" },
+    { id:"GMS-893",  store:"gms",    name:"Триммер 10 Heads",                   qty:1,  spec:"транспортный пакет",   due:null, img:"img/trimmer-10-heads.jpg", contour:"OZON" },
+    { id:"GMS-895",  store:"gms",    name:"Наушники TWS, ЧЁРНЫЕ",               qty:1,  spec:"транспортный пакет",   due:null, img:"img/tws-black.jpg", contour:"OZON" },
+    { id:"KM-56",    store:"kmarket",name:"УШМ Bosch 230 · 5.5 кг",             qty:1,  spec:"коробка, брендирование", due:null, img:null, contour:"OZON" },
+    { id:"МОЙ-312",  store:"mine",   name:"Чехол iPhone",                       qty:4,  spec:"WB-этикетка",          due:null, img:null, contour:"WB" }
   ];
   const BADGE = { soyuz:["b-soyuz","СОЮЗ25"], gms:["b-gms","GMS"], kmarket:["b-kmarket","K-MARKET"], mine:["b-mine","Мой магазин"] };
 
@@ -330,7 +345,16 @@
     if (first) { filter = first.store; render(); }
   };
 
-  btnPrint.onclick = () => overlay.classList.add("show");
+  function renderLabel() {
+    const o = ORDERS.find(x => selected.has(x.id)) || ORDERS[0];
+    document.getElementById("labelPreview").innerHTML =
+      `<div class="lab-top"><span class="lab-contour">${o.contour}</span><span>GMS · ПУЛ</span></div>` +
+      `<div class="lab-name">${o.name}</div>` +
+      `<div class="lab-fields"><span>ЗАКАЗОВ: 1</span><span>ШТУК: ${o.qty}</span></div>` +
+      `<div><div class="barcode"></div><div class="lab-num">0205313704-0233-1</div></div>`;
+  }
+
+  btnPrint.onclick = () => { renderLabel(); overlay.classList.add("show"); };
   document.getElementById("mCancel").onclick = () => overlay.classList.remove("show");
   document.getElementById("mPrint").onclick = () => {
     overlay.classList.remove("show");
