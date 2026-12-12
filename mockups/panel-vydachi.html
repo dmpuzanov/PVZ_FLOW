@@ -112,6 +112,11 @@
   .b-kmarket { background: var(--kmarket); }
   .b-mine { background: var(--mine); }
 
+  .thumb {
+    height: 72px; width: 96px; object-fit: cover;
+    border: 2px solid var(--line); border-radius: 8px;
+    vertical-align: middle; margin-right: 12px; background: #fff;
+  }
   .spec {
     display: inline-block; border: 2px solid var(--line);
     border-radius: 8px; padding: 5px 12px; font-size: 17px; background: #fafafa;
@@ -200,7 +205,7 @@
   </section>
 
   <section>
-    <h2>Заказы <span class="hint">— специфика показана как напоминание, сотрудник её уже знает</span></h2>
+    <h2>Заказы <span class="hint">— специфика как напоминание; фото товара — в заводской упаковке, как на складе (не карточка маркетплейса)</span></h2>
     <table>
       <thead>
         <tr>
@@ -249,12 +254,13 @@
 
 <script>
   const ORDERS = [
-    { id:"С25-1041", store:"soyuz",  name:"Шайба регулировочная Ø30 / 1.05 мм", qty:12, spec:"зип-пакеты, 3 ячейки", due:null },
-    { id:"С25-1042", store:"soyuz",  name:"Цилиндр 75.00",                      qty:1,  spec:"зип-пакет, 1 ячейка",  due:null },
-    { id:"GMS-887",  store:"gms",    name:"Наушники, ЧЁРНЫЕ",                   qty:2,  spec:"транспортный пакет",   due:null },
-    { id:"GMS-890",  store:"gms",    name:"Триммер",                            qty:1,  spec:"транспортный пакет",   due:"до 16:00" },
-    { id:"KM-56",    store:"kmarket",name:"УШМ Bosch 230 · 5.5 кг",             qty:1,  spec:"коробка, брендирование", due:null },
-    { id:"МОЙ-312",  store:"mine",   name:"Чехол iPhone",                       qty:4,  spec:"WB-этикетка",          due:null }
+    { id:"С25-1041", store:"soyuz",  name:"Шайба регулировочная Ø30 / 1.05 мм", qty:12, spec:"зип-пакеты, 3 ячейки", due:null, img:null },
+    { id:"С25-1042", store:"soyuz",  name:"Цилиндр 75.00",                      qty:1,  spec:"зип-пакет, 1 ячейка",  due:null, img:null },
+    { id:"GMS-887",  store:"gms",    name:"Наушники AirPods 2, БЕЛЫЕ",          qty:2,  spec:"транспортный пакет",   due:null, img:"img/airpods-2-white.jpg" },
+    { id:"GMS-890",  store:"gms",    name:"Триммер Vintage T-9",                qty:1,  spec:"транспортный пакет",   due:"до 16:00", img:"img/trimmer-vintage-t9.jpg" },
+    { id:"GMS-893",  store:"gms",    name:"Триммер 10 Heads",                   qty:1,  spec:"транспортный пакет",   due:null, img:"img/trimmer-10-heads.jpg" },
+    { id:"KM-56",    store:"kmarket",name:"УШМ Bosch 230 · 5.5 кг",             qty:1,  spec:"коробка, брендирование", due:null, img:null },
+    { id:"МОЙ-312",  store:"mine",   name:"Чехол iPhone",                       qty:4,  spec:"WB-этикетка",          due:null, img:null }
   ];
   const BADGE = { soyuz:["b-soyuz","СОЮЗ25"], gms:["b-gms","GMS"], kmarket:["b-kmarket","K-MARKET"], mine:["b-mine","Мой магазин"] };
 
@@ -286,7 +292,7 @@
         tr.innerHTML =
           `<td><input type="checkbox" ${selected.has(o.id) ? "checked" : ""}></td>` +
           `<td><b>${o.id}</b><br><span class="badge ${cls}">${label}</span></td>` +
-          `<td>${o.name}</td>` +
+          `<td>${o.img ? `<img class="thumb" src="${o.img}" alt="${o.name}">` : ""}${o.name}</td>` +
           `<td><b>${o.qty}</b></td>` +
           `<td><span class="spec">${o.spec}</span></td>` +
           `<td>${o.due ? `<span class="timer">⏰ ${o.due}</span>` : ""}</td>`;
