@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ВАШПУЛ · ПУЛ Каширский — Дашборд</title>
+<style>
+  :root{
+    --sapphire:#1F5A92; --sapphire-dark:#164470; --sapphire-soft:#EBF3FA;
+    --milk:#F6F1EC; --milk-border:#E6DDD3;
+    --graphite:#282321; --muted:#6B625D;
+    --card:#ffffff;
+    --ok:#15803d; --ok-bg:#DCFCE7; --ok-border:#86EFAC;
+    --warn:#B45309; --warn-bg:#FEF3C7; --warn-border:#FCD34D;
+    --alarm:#B91C1C; --alarm-bg:#FDECEC; --alarm-border:#F5B7B7;
+    --gms:#1d4ed8; --gms-bg:#EBF3FA;
+    --soyuz:#b4532a; --soyuz-bg:#F9EDE6;
+    --kmarket:#0891b2; --kmarket-bg:#E6F7FB;
+    --mine:#15803d; --mine-bg:#E7F6EC;
+    --ozon:#1D4ED8; --wb:#6D28D9; --cdek:#15803D; --pickup:#B45309; --other:#5C5552;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--milk); color:var(--graphite);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+    line-height:1.45; -webkit-font-smoothing:antialiased;
+  }
+  .tabular{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+  /* ── Тест-панель прототипа ─────────────────────────────── */
+  .proto-bar{background:#1E293B;color:#F1F5F9;padding:6px 20px;display:flex;flex-wrap:wrap;
+    align-items:center;gap:8px;font-size:12px;border-bottom:1px solid #334155}
+  .proto-btn{min-height:30px;padding:4px 10px;border-radius:7px;border:1px solid #475569;
+    background:#0F172A;color:#E2E8F0;font-weight:600;font-size:12px;cursor:pointer}
+  .proto-btn:hover{background:#334155;border-color:#64748B}
+  .proto-hint{margin-left:auto;color:#94A3B8}
+
+  /* ── Шапка ─────────────────────────────────────────────── */
+  .app-header{background:var(--sapphire);color:#fff;padding:14px 24px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    box-shadow:0 2px 8px rgba(15,35,60,.15)}
+  .app-header h1{margin:0;font-size:20px;letter-spacing:.01em}
+  .subtitle{font-size:13px;color:#CFE0F2;margin-top:2px}
+  .header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .session-chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
+    padding:7px 13px;border-radius:10px;font-size:13px;font-weight:600}
+  .sound-btn{min-height:38px;padding:7px 13px;border-radius:10px;font-weight:700;font-size:13px;
+    cursor:pointer;border:1px solid rgba(255,255,255,.35);background:rgba(15,23,42,.45);color:#CBD5E1}
+  .sound-btn.on{background:var(--ok);border-color:var(--ok-border);color:#fff}
+  .sheet-link{background:#fff;color:var(--sapphire);border:none;border-radius:10px;
+    padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer}
+  .sheet-link:hover{background:var(--sapphire-soft)}
+
+  main{max-width:1280px;margin:0 auto;padding:18px 20px 60px}
+
+  /* ── Лента тревог («горит») ────────────────────────────── */
+  .alerts{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .alert{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;font-size:14px}
+  .alert b{font-size:14px}
+  .alert.alarm{background:var(--alarm-bg);border:1.5px solid var(--alarm-border);color:var(--alarm)}
+  .alert.warn{background:var(--warn-bg);border:1.5px solid var(--warn-border);color:var(--warn)}
+  .alert .alert-icon{font-size:20px}
+  .alert .dismiss{margin-left:auto;min-height:34px;padding:5px 12px;border-radius:8px;cursor:pointer;
+    border:1px solid currentColor;background:transparent;color:inherit;font-weight:600;font-size:12px}
+  .alert .dismiss:hover{background:rgba(0,0,0,.06)}
+  .alert.calm{background:var(--ok-bg);border:1.5px solid var(--ok-border);color:var(--ok)}
+
+  /* ── KPI ───────────────────────────────────────────────── */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--card);border:1px solid var(--milk-border);border-radius:16px;
+    padding:16px 18px 14px;position:relative;overflow:hidden}
+  .kpi-num{font-size:44px;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+  .kpi-label{font-size:13px;color:var(--muted);font-weight:600;margin-top:4px}
+  .kpi-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .kpi-now .kpi-num{color:var(--sapphire)}
+  .kpi-hot .kpi-num{color:var(--alarm)}
+  .kpi-asm .kpi-num{color:var(--warn)}
+  .kpi-hot.lit{border-color:var(--alarm-border);box-shadow:inset 0 0 0 2px var(--alarm-border)}
+  .kpi.bump .kpi-num{animation:bump .5s ease}
+  @keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
+
+  /* ── Матрица ───────────────────────────────────────────── */
+  .matrix-card{background:var(--card);border:1px solid var(--milk-border);border-radius:16px;padding:18px}
+  .matrix-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+  .matrix-head h2{margin:0;font-size:17px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+  table.matrix{width:100%;border-collapse:separate;border-spacing:6px}
+  .matrix th{font-size:13px;color:var(--muted);font-weight:700;padding:4px 2px;white-space:nowrap}
+  .matrix th .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+  .matrix th.rowlab{text-align:left;font-size:14px}
+  .shop-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:9px;
+    font-weight:800;font-size:13px;letter-spacing:.01em}
+  .cell{position:relative;width:100%;min-height:64px;border:none;border-radius:12px;cursor:pointer;
+    font-family:inherit;padding:8px 10px 6px;text-align:center;transition:transform .12s ease,box-shadow .12s ease}
+  .cell:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(40,35,33,.14)}
+  .cell .cnt{font-size:26px;font-weight:800;line-height:1.1}
+  .cell .old{display:block;font-size:11px;font-weight:600;opacity:.85;margin-top:2px}
+  .cell.lvl0{background:#FFFDFB;border:1.5px dashed #E0D7CE;color:#C9C0B8;cursor:default}
+  .cell.lvl0:hover{transform:none;box-shadow:none}
+  .cell.lvl1{background:var(--scbg);color:var(--sc)}
+  .cell.lvl2{background:var(--sc);color:#fff}
+  .cell.hot{background:var(--alarm-bg);color:var(--alarm);outline:2px solid var(--alarm-border);
+    animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(185,28,28,.35)}70%{box-shadow:0 0 0 10px rgba(185,28,28,0)}100%{box-shadow:0 0 0 0 rgba(185,28,28,0)}}
+  .cell .asm-tag{position:absolute;top:6px;right:8px;font-size:10px;font-weight:800;
+    background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-border);
+    border-radius:6px;padding:1px 5px}
+  .cell .flash{animation:bump .5s ease}
+  .tot-cell{background:var(--sapphire-soft);border-radius:12px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;font-weight:800;font-size:20px;min-height:64px;color:var(--sapphire)}
+  .tot-cell small{font-size:11px;font-weight:600;color:var(--muted)}
+  .grand .tot-cell{background:var(--sapphire);color:#fff}
+  .grand .tot-cell small{color:#CFE0F2}
+  .footnote{font-size:13px;color:var(--muted);margin:14px 4px 0}
+
+  /* ── Лист 2: Обработка ─────────────────────────────────── */
+  .hidden{display:none !important}
+  .sheet-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .back-btn{min-height:42px;padding:9px 16px;border-radius:10px;border:1.5px solid var(--sapphire);
+    background:#fff;color:var(--sapphire);font-weight:700;font-size:14px;cursor:pointer}
+  .back-btn:hover{background:var(--sapphire-soft)}
+  .sheet-title{font-size:20px;font-weight:800;margin:0}
+  .sheet-sub{font-size:13px;color:var(--muted)}
+  .pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 8px}
+  @media(max-width:900px){.pipeline{grid-template-columns:repeat(2,1fr)}}
+  .stage{background:var(--card);border:1.5px solid var(--milk-border);border-radius:14px;padding:14px 16px}
+  .stage .st-num{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .stage .st-name{font-size:16px;font-weight:800;margin-top:2px}
+  .stage .st-count{font-size:28px;font-weight:800;margin-top:6px}
+  .stage.scan{border-color:var(--ok-border);box-shadow:inset 0 0 0 1px var(--ok-border)}
+  .stage.scan .st-name{color:var(--ok)}
+  .scan-note{background:var(--warn-bg);border:1.5px solid var(--warn-border);color:var(--warn);
+    border-radius:12px;padding:12px 16px;font-size:14px;font-weight:600;margin:10px 0 18px}
+  .proc-list{display:flex;flex-direction:column;gap:10px}
+  .proc-card{background:var(--card);border:1px solid var(--milk-border);border-radius:14px;
+    padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .proc-card .pc-main{flex:1;min-width:220px}
+  .pc-num{font-weight:800;font-size:15px}
+  .pc-sum{font-size:14px;color:var(--graphite);margin-top:2px}
+  .pc-meta{font-size:12px;color:var(--muted);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+  .pc-shop{font-weight:800;font-size:12px;padding:3px 9px;border-radius:7px}
+  .pc-steps{display:flex;gap:5px;align-items:center}
+  .pc-step{width:14px;height:14px;border-radius:50%;border:2px solid var(--milk-border);background:#fff}
+  .pc-step.done{background:var(--sapphire);border-color:var(--sapphire)}
+  .pc-step.cur{border-color:var(--sapphire);box-shadow:0 0 0 3px var(--sapphire-soft)}
+  .next-btn{min-height:44px;padding:9px 18px;border-radius:10px;border:none;cursor:pointer;
+    background:var(--sapphire);color:#fff;font-weight:700;font-size:14px}
+  .next-btn:hover{background:var(--sapphire-dark)}
+  .next-btn.finish{background:var(--ok)}
+  .empty-note{background:#fff;border:1.5px dashed var(--milk-border);border-radius:14px;
+    padding:36px;text-align:center;color:var(--muted)}
+
+  /* ── Тост ──────────────────────────────────────────────── */
+  #toast{position:fixed;right:20px;top:64px;z-index:50;display:flex;flex-direction:column;gap:8px}
+  .toast{background:var(--graphite);color:#fff;border-radius:12px;padding:11px 16px;
+    font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25);animation:toastIn .25s ease}
+  .toast.ok{background:var(--ok)}
+  .toast.alarm{background:var(--alarm)}
+  @keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <span>Тест-панель прототипа:</span>
+  <button class="proto-btn" onclick="simNewOrder(1)">+ Поступил заказ</button>
+  <button class="proto-btn" onclick="simNewOrder(6)">+ Поступило 6 заказов</button>
+  <button class="proto-btn" onclick="simCancel()">Отмена заказа</button>
+  <button class="proto-btn" onclick="simAging()">Сдвинуть время +1 ч</button>
+  <span class="proto-hint">Дашборд — только обзор · обработка — другой лист</span>
+</div>
+
+<!-- ═══════════ ЛИСТ 1 · ДАШБОРД ═══════════ -->
+<div id="dashboard">
+  <header class="app-header">
+    <div>
+      <h1>ВАШПУЛ · ПУЛ Каширский — Дашборд</h1>
+      <div class="subtitle tabular">Обзор смены · <span id="clock">—</span> МСК</div>
+    </div>
+    <div class="header-right">
+      <span class="session-chip">Смена активна · Смирнов А.</span>
+      <button id="soundBtn" class="sound-btn" onclick="toggleSound()">🔔 Звук: ВЫКЛ</button>
+      <button class="sheet-link" onclick="openProcessing(null,null)">Лист обработки →</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="alerts" id="alerts"></section>
+
+    <section class="kpis">
+      <div class="kpi kpi-now" id="kpiNowCard">
+        <div class="kpi-num tabular" id="kpiNow">0</div>
+        <div class="kpi-label">К выдаче сейчас</div>
+        <div class="kpi-sub" id="kpiNowSub">заказов во всех потоках</div>
+      </div>
+      <div class="kpi kpi-hot" id="kpiHotCard">
+        <div class="kpi-num tabular" id="kpiHot">0</div>
+        <div class="kpi-label">Горит — ждут дольше 45 мин</div>
+        <div class="kpi-sub">эскалация по времени ожидания</div>
+      </div>
+      <div class="kpi kpi-asm">
+        <div class="kpi-num tabular" id="kpiAsm">0</div>
+        <div class="kpi-label">Сборные задания</div>
+        <div class="kpi-sub">N &gt; 1 единицы под одним QR</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-num tabular">23</div>
+        <div class="kpi-label">Ожидается сегодня</div>
+        <div class="kpi-sub">по данным программ магазинов</div>
+      </div>
+    </section>
+
+    <section class="matrix-card">
+      <div class="matrix-head">
+        <h2>Объём работы: 4 магазина × 5 контуров</h2>
+        <div class="legend">
+          <span><i style="background:#FFFDFB;border:1.5px dashed #E0D7CE"></i>пусто</span>
+          <span><i style="background:var(--gms-bg)"></i>мало</span>
+          <span><i style="background:var(--gms)"></i>много</span>
+          <span><i style="background:var(--alarm-bg);outline:2px solid var(--alarm-border)"></i>горит &gt; 45 мин</span>
+        </div>
+      </div>
+      <table class="matrix" id="matrix"></table>
+      <p class="footnote">Дашборд не назначает приоритет — он показывает объём «сейчас» и «ожидается».
+         Нажатие на плитку открывает лист обработки этого потока.</p>
+    </section>
+  </main>
+</div>
+
+<!-- ═══════════ ЛИСТ 2 · ОБРАБОТКА (другой лист) ═══════════ -->
+<div id="sheet-processing" class="hidden">
+  <header class="app-header">
+    <div>
+      <h1 id="sheetTitle">Обработка</h1>
+      <div class="subtitle">Отдельный лист · дашборд — только обзор</div>
+    </div>
+    <div class="header-right">
+      <button class="back-btn" onclick="closeProcessing()">← На дашборд</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="pipeline" id="pipeline"></div>
+    <div class="scan-note">⚠ Сканировать нечего, пока заказ не получен и этикетки не напечатаны.
+      Сканер включается только на этапе 4 — «Скан и выдача».</div>
+    <div class="proc-list" id="procList"></div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ── Справочники ─────────────────────────────────────────── */
+const SHOPS = {
+  gms:     {name:'GMS',      color:'var(--gms)',     bg:'var(--gms-bg)',     raw:'#1d4ed8'},
+  soyuz:   {name:'СОЮЗ25',   color:'var(--soyuz)',   bg:'var(--soyuz-bg)',   raw:'#b4532a'},
+  kmarket: {name:'K-MARKET', color:'var(--kmarket)', bg:'var(--kmarket-bg)', raw:'#0891b2'},
+  mine:    {name:'Pronto_80',color:'var(--mine)',    bg:'var(--mine-bg)',    raw:'#15803d'},
+};
+const CONTOURS = {
+  ozon:   {name:'Ozon',      dot:'var(--ozon)'},
+  wb:     {name:'WB',        dot:'var(--wb)'},
+  cdek:   {name:'СДЭК',      dot:'var(--cdek)'},
+  pickup: {name:'Самовывоз', dot:'var(--pickup)'},
+  other:  {name:'Иные',      dot:'var(--other)'},
+};
+const STAGES = [
+  {name:'Получено',        sub:'данные заказа в программе'},
+  {name:'Печать этикеток', sub:'внутренняя + торговая, 58×40'},
+  {name:'Упаковка',        sub:'зип-пакет / транспортный пакет / коробка'},
+  {name:'Скан и выдача',   sub:'единственный этап со сканированием'},
+];
+
+/* ── Данные ──────────────────────────────────────────────── */
+const m = n => Date.now() - n*60000;
+let seq = 0;
+let orders = [
+  {shopId:'gms',     contourId:'ozon',   number:'29893062-1762-1', summary:'Наушники TWS чёрные',            units:1,  isAsm:false, receivedAt:m(4),  stage:2},
+  {shopId:'gms',     contourId:'ozon',   number:'29893061-0914-2', summary:'Триммер Vintage T-9',            units:1,  isAsm:false, receivedAt:m(52), stage:1},
+  {shopId:'gms',     contourId:'wb',     number:'WB-1188201',      summary:'Наушники TWS белые',             units:1,  isAsm:false, receivedAt:m(18), stage:2},
+  {shopId:'soyuz',   contourId:'ozon',   number:'44910277-0031-1', summary:'Шайбы регулировочные 1.50 мм ×10', units:10, isAsm:true,  receivedAt:m(7),  stage:1},
+  {shopId:'soyuz',   contourId:'cdek',   number:'СДЭК-7712094',    summary:'Сборное: шайбы 4 диаметров',     units:12, isAsm:true,  receivedAt:m(61), stage:2},
+  {shopId:'soyuz',   contourId:'pickup', number:'САМ-0041',        summary:'Цилиндр компрессорный',          units:1,  isAsm:false, receivedAt:m(25), stage:3},
+  {shopId:'kmarket', contourId:'ozon',   number:'44910281-0019-4', summary:'УШМ Bosch 230',                  units:1,  isAsm:false, receivedAt:m(12), stage:1},
+  {shopId:'kmarket', contourId:'other',  number:'ПРОЧ-00218',      summary:'УШМ DW 125 АКБ + набор дисков',  units:2,  isAsm:true,  receivedAt:m(33), stage:1},
+  {shopId:'mine',    contourId:'wb',     number:'WB-1190344',      summary:'Чехол-книжка iPhone 15 Pro',     units:1,  isAsm:false, receivedAt:m(9),  stage:3},
+];
+let cancels = [
+  {shopId:'kmarket', contourId:'ozon', number:'44910281-0019-1', text:'Покупатель отменил заказ. Этикетку/товар — в зону возвратов, в отгрузку не передавать.'},
+];
+let sheetFilter = null;
+let prevKpi = {now:null, hot:null, asm:null};
+let soundOn = false;
+
+/* ── Утилиты ─────────────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+const plural = (n, forms) => n%10===1 && n%100!==11 ? forms[0]
+  : (n%10>=2 && n%10<=4 && (n%100<10||n%100>=20) ? forms[1] : forms[2]);
+
+function waitMin(o){ return Math.max(0, Math.floor((Date.now()-o.receivedAt)/60000)); }
+function waitText(o){
+  const t = waitMin(o);
+  return t < 60 ? t+' мин' : Math.floor(t/60)+' ч '+String(t%60).padStart(2,'0')+' мин';
+}
+const isHot = o => waitMin(o) > 45;
+
+function toast(text, cls){
+  const el = document.createElement('div');
+  el.className = 'toast'+(cls?' '+cls:'');
+  el.textContent = text;
+  $('toast').appendChild(el);
+  setTimeout(()=>el.remove(), 4200);
+}
+
+/* ── Звук ────────────────────────────────────────────────── */
+function chime(kind){
+  if(!soundOn) return;
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const now = ctx.currentTime;
+    (kind==='alarm' ? [440,330] : [587.33,880]).forEach((f,i)=>{
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type='sine'; osc.frequency.value=f;
+      g.gain.setValueAtTime(0.001, now+i*0.15);
+      g.gain.exponentialRampToValueAtTime(0.2, now+i*0.15+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, now+i*0.15+0.28);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(now+i*0.15); osc.stop(now+i*0.15+0.3);
+    });
+  }catch(e){}
+}
+function toggleSound(){
+  soundOn = !soundOn;
+  const b = $('soundBtn');
+  b.textContent = soundOn ? '🔔 Звук: ВКЛ' : '🔕 Звук: ВЫКЛ';
+  b.classList.toggle('on', soundOn);
+}
+
+/* ── Рендер: тревоги ─────────────────────────────────────── */
+function renderAlerts(){
+  const box = $('alerts');
+  const hotCount = orders.filter(isHot).length;
+  let html = '';
+  cancels.forEach((c,i)=>{
+    html += `<div class="alert alarm"><span class="alert-icon">⚠️</span>
+      <div><b>ОТМЕНА ЗАКАЗА: ${SHOPS[c.shopId].name} · ${CONTOURS[c.contourId].name} · № ${c.number} — НЕ ОФОРМЛЯТЬ / ИЗЪЯТЬ</b><br>${c.text}</div>
+      <button class="dismiss" onclick="dismissCancel(${i})">Понятно / Разобрано</button></div>`;
+  });
+  if(hotCount > 0){
+    html += `<div class="alert warn"><span class="alert-icon">⏳</span>
+      <div><b>${hotCount} ${plural(hotCount,['заказ','заказа','заказов'])} ждут дольше 45 минут.</b>
+      Плитки с просрочкой подсвечены в матрице ниже.</div></div>`;
+  }
+  if(!html){
+    html = `<div class="alert calm"><span class="alert-icon">✓</span>
+      <div>Всё спокойно: просрочки и отмен нет.</div></div>`;
+  }
+  box.innerHTML = html;
+}
+function dismissCancel(i){ cancels.splice(i,1); renderAll(); }
+
+/* ── Рендер: KPI ─────────────────────────────────────────── */
+function bump(card){
+  card.classList.remove('bump'); void card.offsetWidth; card.classList.add('bump');
+}
+function renderKpis(){
+  const now = orders.length;
+  const hot = orders.filter(isHot).length;
+  const asm = orders.filter(o=>o.isAsm).length;
+  if(prevKpi.now !== null && prevKpi.now !== now) bump($('kpiNowCard'));
+  if(prevKpi.hot !== null && prevKpi.hot !== hot) bump($('kpiHotCard'));
+  prevKpi = {now, hot, asm};
+  $('kpiNow').textContent = now;
+  $('kpiHot').textContent = hot;
+  $('kpiAsm').textContent = asm;
+  $('kpiHotCard').classList.toggle('lit', hot>0);
+}
+
+/* ── Рендер: матрица ─────────────────────────────────────── */
+function cellLevel(list){
+  if(list.some(isHot)) return 'hot';
+  if(list.length >= 3) return 'lvl2';
+  if(list.length > 0) return 'lvl1';
+  return 'lvl0';
+}
+function renderMatrix(){
+  const cols = Object.keys(CONTOURS);
+  let html = '<tr><th class="rowlab">Магазин \\ Контур</th>';
+  cols.forEach(c=>{ html += `<th><span class="dot" style="background:${CONTOURS[c].dot}"></span>${CONTOURS[c].name}</th>`; });
+  html += '<th>Всего</th></tr>';
+
+  Object.keys(SHOPS).forEach(sid=>{
+    const shop = SHOPS[sid];
+    html += `<tr><th class="rowlab"><span class="shop-badge" style="background:${shop.bg};color:${shop.color}">${shop.name}</span></th>`;
+    let rowTotal = 0;
+    cols.forEach(cid=>{
+      const list = orders.filter(o=>o.shopId===sid && o.contourId===cid);
+      rowTotal += list.length;
+      const lvl = cellLevel(list);
+      const oldest = list.length ? Math.max(...list.map(waitMin)) : 0;
+      const hasAsm = list.some(o=>o.isAsm);
+      const style = lvl==='lvl1'||lvl==='lvl2' ? ` style="--sc:${shop.color};--scbg:${shop.bg}"` : '';
+      html += `<td><button type="button" class="cell ${lvl}"${style}
+        onclick="openProcessing('${sid}','${cid}')"
+        title="${shop.name} · ${CONTOURS[cid].name} · открыть лист обработки">
+        <span class="cnt tabular" data-cnt="${sid}:${cid}">${list.length || '·'}</span>
+        ${list.length ? `<span class="old tabular" data-wait="${sid}:${cid}">стар. ${oldest} мин</span>` : ''}
+        ${hasAsm ? '<span class="asm-tag">СБ</span>' : ''}
+      </button></td>`;
+    });
+    html += `<td><div class="tot-cell"><span class="tabular" data-rowtot="${sid}">${rowTotal}</span><small>заказов</small></div></td></tr>`;
+  });
+
+  html += '<tr class="grand"><th class="rowlab"><span class="shop-badge" style="background:var(--sapphire-soft);color:var(--sapphire)">Все магазины</span></th>';
+  cols.forEach(cid=>{
+    const n = orders.filter(o=>o.contourId===cid).length;
+    html += `<td><div class="tot-cell"><span class="tabular" data-coltot="${cid}">${n}</span><small>${CONTOURS[cid].name}</small></div></td>`;
+  });
+  html += `<td><div class="tot-cell"><span class="tabular" data-rowtot="__all">${orders.length}</span><small>итого</small></div></td></tr>`;
+
+  $('matrix').innerHTML = html;
+}
+
+/* ── Лист 2: обработка ───────────────────────────────────── */
+function openProcessing(sid, cid){
+  sheetFilter = (sid && cid) ? {sid, cid} : null;
+  $('dashboard').classList.add('hidden');
+  $('sheet-processing').classList.remove('hidden');
+  renderSheet();
+  window.scrollTo(0,0);
+}
+function closeProcessing(){
+  $('sheet-processing').classList.add('hidden');
+  $('dashboard').classList.remove('hidden');
+  sheetFilter = null;
+  renderAll();
+  window.scrollTo(0,0);
+}
+function sheetOrders(){
+  if(!sheetFilter) return orders.slice();
+  return orders.filter(o=>o.shopId===sheetFilter.sid && o.contourId===sheetFilter.cid);
+}
+function renderSheet(){
+  const list = sheetOrders();
+  if(sheetFilter){
+    $('sheetTitle').textContent = `Обработка · ${SHOPS[sheetFilter.sid].name} · ${CONTOURS[sheetFilter.cid].name}`;
+  }else{
+    $('sheetTitle').textContent = 'Обработка · все потоки';
+  }
+  $('pipeline').innerHTML = STAGES.map((s,i)=>{
+    const n = list.filter(o=>o.stage===i+1).length;
+    return `<div class="stage${i===3?' scan':''}">
+      <div class="st-num">Этап ${i+1}</div>
+      <div class="st-name">${s.name}</div>
+      <div class="st-sub">${s.sub}</div>
+      <div class="st-count tabular">${n}</div>
+    </div>`;
+  }).join('');
+
+  if(!list.length){
+    $('procList').innerHTML = `<div class="empty-note">В этом потоке сейчас ничего нет — дашборд покажет, когда заказы поступят.</div>`;
+    return;
+  }
+  $('procList').innerHTML = list.map(o=>{
+    const shop = SHOPS[o.shopId];
+    const steps = STAGES.map((s,i)=>{
+      const cls = i+1 < o.stage ? 'done' : (i+1 === o.stage ? 'cur' : '');
+      return `<span class="pc-step ${cls}" title="${s.name}"></span>`;
+    }).join('');
+    const btnLabel = o.stage === 4 ? 'Скан и выдача ✓' : '→ Далее';
+    return `<div class="proc-card">
+      <div class="pc-main">
+        <div class="pc-num">№ ${o.number}</div>
+        <div class="pc-sum">${o.summary}</div>
+        <div class="pc-meta">
+          <span class="pc-shop" style="background:${shop.bg};color:${shop.color}">${shop.name} · ${CONTOURS[o.contourId].name}</span>
+          <span>${o.units} ${plural(o.units,['единица','единицы','единиц'])}${o.isAsm ? ' · сборное задание' : ''}</span>
+          <span class="tabular">получен ${waitText(o)} назад</span>
+          <span class="tabular">${STAGES[o.stage-1].name}</span>
+        </div>
+      </div>
+      <div class="pc-steps">${steps}</div>
+      <button class="next-btn${o.stage===4?' finish':''}" onclick="advance(${o.id})">${btnLabel}</button>
+    </div>`;
+  }).join('');
+}
+function advance(id){
+  const o = orders.find(x=>x.id===id);
+  if(!o) return;
+  if(o.stage === 4){
+    orders = orders.filter(x=>x.id!==id);
+    toast(`Выдано: № ${o.number} · ${SHOPS[o.shopId].name}`, 'ok');
+    chime('ok');
+  }else{
+    o.stage += 1;
+    if(o.stage === 4) toast(`№ ${o.number}: этап 4 — включается сканер`, 'ok');
+  }
+  renderSheet(); renderAll();
+}
+
+/* ── Симуляция (тест-панель) ─────────────────────────────── */
+function simNewOrder(n){
+  const sk = Object.keys(SHOPS), ck = Object.keys(CONTOURS);
+  const goods = {
+    gms:['Наушники TWS белые','Триммер Vintage T-9','Триммер 10 Heads','Наушники TWS чёрные'],
+    soyuz:['Шайбы 0.80 мм ×8','Стакан 92 мм','Шайбы 1.20 мм ×12','Цилиндр 66 мм'],
+    kmarket:['УШМ Bosch 850','УШМ DW 125 АКБ','УШМ Bosch 230'],
+    mine:['Чехол силиконовый iPhone 15','Кабель Lightning 1м','Плёнка MacBook Pro 14'],
+  };
+  for(let i=0;i<n;i++){
+    const sid = sk[Math.floor(Math.random()*sk.length)];
+    const cid = ck[Math.floor(Math.random()*ck.length)];
+    const units = Math.random() < 0.15 ? 2+Math.floor(Math.random()*6) : 1;
+    const list = goods[sid];
+    orders.push({
+      id: ++seq, shopId: sid, contourId: cid,
+      number: 'НОВ-'+String(1000+Math.floor(Math.random()*9000)),
+      summary: list[Math.floor(Math.random()*list.length)],
+      units, isAsm: units>1, receivedAt: Date.now(), stage: 1,
+    });
+  }
+  toast(`Поступил ${n===1?'новый заказ':n+' новых заказов'} — сигналка`, '');
+  chime('new');
+  renderAll();
+  if(!$('sheet-processing').classList.contains('hidden')) renderSheet();
+}
+function simCancel(){
+  if(!orders.length){ toast('Очередь пуста — отменять нечего','alarm'); return; }
+  const o = orders[Math.floor(Math.random()*orders.length)];
+  orders = orders.filter(x=>x.id!==o.id);
+  cancels.push({shopId:o.shopId, contourId:o.contourId, number:o.number,
+    text:'Покупатель отменил заказ. Этикетку/товар — в зону возвратов, в отгрузку не передавать.'});
+  toast(`Отмена: ${SHOPS[o.shopId].name} · № ${o.number}`, 'alarm');
+  chime('alarm');
+  renderAll();
+  if(!$('sheet-processing').classList.contains('hidden')) renderSheet();
+}
+function simAging(){
+  orders.forEach(o=>{ o.receivedAt -= 3600000; });
+  toast('Время сдвинуто на +1 час — смотрите эскалацию', '');
+  renderAll();
+}
+
+/* ── Часы и тик ──────────────────────────────────────────── */
+function tick(){
+  $('clock').textContent = new Date().toLocaleTimeString('ru-RU',{timeZone:'Europe/Moscow'});
+  document.querySelectorAll('[data-wait]').forEach(el=>{
+    const [sid,cid] = el.getAttribute('data-wait').split(':');
+    const list = orders.filter(o=>o.shopId===sid && o.contourId===cid);
+    el.textContent = list.length ? 'стар. '+Math.max(...list.map(waitMin))+' мин' : '';
+  });
+  renderKpis(); renderAlerts();
+}
+setInterval(tick, 1000);
+
+function renderAll(){ renderAlerts(); renderKpis(); renderMatrix(); }
+
+/* ── Старт ───────────────────────────────────────────────── */
+orders.forEach(o=>{ o.id = ++seq; });
+renderAll();
+tick();
+</script>
+</body>
+</html>
