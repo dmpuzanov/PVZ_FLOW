@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Панель выдачи — макет</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --text: #1a1d21;
+    --muted: #5c6672;
+    --line: #d9dde3;
+    --accent: #1a1d21;
+    --ok: #15803d;
+    --warn: #b45309;
+    --alarm: #b91c1c;
+    --soyuz: #b4532a;
+    --gms: #1d4ed8;
+    --kmarket: #0891b2;
+    --mine: #15803d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 20px;
+    line-height: 1.4;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
+
+  header.top {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  header.top h1 { font-size: 28px; }
+  header.top .sub { color: var(--muted); font-size: 17px; }
+  .alarm {
+    background: #fef2f2;
+    border: 3px solid var(--alarm);
+    color: var(--alarm);
+    font-weight: 700;
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  section {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-top: 18px;
+  }
+  h2 { font-size: 22px; margin-bottom: 14px; }
+  h2 .hint { font-weight: 400; color: var(--muted); font-size: 17px; }
+
+  .volumes { display: flex; gap: 18px; flex-wrap: wrap; align-items: stretch; }
+  .vol-big {
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 22px;
+    min-width: 210px;
+  }
+  .vol-big .num { font-size: 40px; font-weight: 800; }
+  .vol-big .lbl { color: var(--muted); font-size: 17px; }
+
+  .chips { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  .chip {
+    display: flex; align-items: center; gap: 10px;
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-size: 20px;
+    cursor: pointer;
+    background: #fff;
+    user-select: none;
+  }
+  .chip .dot { width: 16px; height: 16px; border-radius: 50%; }
+  .chip.on { border-width: 3px; font-weight: 700; }
+  .chip .cnt { font-weight: 800; }
+  .chip small { color: var(--muted); font-size: 15px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left; font-size: 16px; color: var(--muted);
+    padding: 10px 12px; border-bottom: 2px solid var(--line);
+    white-space: nowrap;
+  }
+  td { padding: 14px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr.order { cursor: pointer; }
+  tr.order:hover { background: #f0f4ff; }
+  tr.selected { background: #e8efff; }
+  tr.issued { opacity: .55; }
+  tr.issued td { text-decoration: line-through; }
+
+  .badge {
+    display: inline-block; color: #fff; font-weight: 700;
+    border-radius: 8px; padding: 6px 12px; font-size: 17px; white-space: nowrap;
+  }
+  .b-soyuz { background: var(--soyuz); }
+  .b-gms { background: var(--gms); }
+  .b-kmarket { background: var(--kmarket); }
+  .b-mine { background: var(--mine); }
+
+  .thumb {
+    height: 72px; width: 96px; object-fit: cover;
+    border: 2px solid var(--line); border-radius: 8px;
+    vertical-align: middle; margin-right: 12px; background: #fff;
+  }
+  .spec {
+    display: inline-block; border: 2px solid var(--line);
+    border-radius: 8px; padding: 5px 12px; font-size: 17px; background: #fafafa;
+    white-space: nowrap;
+  }
+  .timer {
+    display: inline-block; border: 2px solid var(--alarm); color: var(--alarm);
+    border-radius: 8px; padding: 5px 12px; font-size: 17px; font-weight: 700;
+  }
+
+  .actions {
+    position: sticky; bottom: 0;
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 22px;
+    margin-top: 18px;
+    display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+  }
+  button.act {
+    font-size: 23px; font-weight: 700;
+    padding: 18px 34px; border-radius: 12px;
+    border: 3px solid var(--accent); background: var(--accent); color: #fff;
+    cursor: pointer; min-height: 68px;
+  }
+  button.act.secondary { background: #fff; color: var(--accent); }
+  button.act:disabled { opacity: .4; cursor: not-allowed; }
+  .selinfo { color: var(--muted); font-size: 18px; margin-left: auto; }
+
+  .api-note {
+    margin-top: 18px; padding: 14px 22px;
+    border: 2px dashed var(--line); border-radius: 12px;
+    color: var(--muted); font-size: 17px; text-align: center;
+  }
+
+  .log { margin-top: 10px; font-size: 17px; color: var(--ok); font-weight: 600; min-height: 24px; }
+
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.45);
+    align-items: center; justify-content: center;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 16px; padding: 28px;
+    width: min(520px, 92vw); border: 3px solid var(--accent);
+  }
+  .modal h3 { font-size: 24px; margin-bottom: 16px; }
+  .modal-sub { color: var(--muted); font-size: 16px; margin: -8px 0 14px; }
+  .label-card {
+    aspect-ratio: 58 / 40; width: 100%;
+    border: 2px solid #000; border-radius: 6px; padding: 10px 12px;
+    background: #fff; color: #000;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .lab-top { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 800; }
+  .lab-contour { border: 2px solid #000; border-radius: 4px; padding: 2px 10px; }
+  .lab-name { font-size: 21px; font-weight: 900; text-align: center; text-transform: uppercase; line-height: 1.15; }
+  .lab-fields { display: flex; gap: 8px; justify-content: center; font-size: 14px; font-weight: 700; }
+  .lab-fields span { background: #e8e8e8; padding: 2px 10px; border-radius: 4px; }
+  .barcode {
+    height: 38px;
+    background: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 6px, #000 6px 7px, transparent 7px 11px);
+  }
+  .lab-num { text-align: center; font-size: 14px; letter-spacing: 1px; margin-top: 2px; }
+  .lab-samples { display: flex; gap: 8px; margin-top: 14px; }
+  .lab-samples figure { flex: 1; margin: 0; text-align: center; }
+  .lab-samples img { width: 100%; border: 1px solid var(--line); border-radius: 6px; }
+  .lab-samples figcaption { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .modal .row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>Панель выдачи</h1>
+      <div class="sub">Единая выдача заказов · данные — из локальной программы через API</div>
+    </div>
+    <div class="alarm" id="alarmBox" title="Показать заказы с ограничением по времени">⏰ Ограничение по времени: <span id="alarmCount">0</span></div>
+  </header>
+
+  <section>
+    <h2>Объём работы <span class="hint">— панель только информирует, порядок работы выбирает сотрудник</span></h2>
+    <div class="volumes">
+      <div class="vol-big"><div class="num" id="cntNow">0</div><div class="lbl">Сейчас к выдаче</div></div>
+      <div class="vol-big"><div class="num">6</div><div class="lbl">Ожидается сегодня</div></div>
+      <div class="vol-big"><div class="num" id="cntIssued" style="color:var(--ok)">0</div><div class="lbl">Выдано за смену</div></div>
+    </div>
+    <div class="chips" id="chips">
+      <div class="chip on" data-store="all"><span class="dot" style="background:#5c6672"></span> Все магазины</div>
+      <div class="chip" data-store="soyuz"><span class="dot" style="background:var(--soyuz)"></span> СОЮЗ25 · <small>шайбы, цилиндры</small> · <span class="cnt"></span></div>
+      <div class="chip" data-store="gms"><span class="dot" style="background:var(--gms)"></span> GMS · <small>наушники, триммеры</small> · <span class="cnt"></span></div>
+      <div class="chip" data-store="kmarket"><span class="dot" style="background:var(--kmarket)"></span> K-MARKET · <small>УШМ</small> · <span class="cnt"></span></div>
+      <div class="chip" data-store="mine"><span class="dot" style="background:var(--mine)"></span> Мой магазин · <small>чехлы</small> · <span class="cnt"></span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Заказы <span class="hint">— специфика как напоминание; фото товара — в заводской упаковке, как на складе (не карточка маркетплейса)</span></h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:50px"></th>
+          <th>Заказ</th>
+          <th>Товар</th>
+          <th>Кол-во</th>
+          <th>Специфика</th>
+          <th>Срок</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="log" id="log"></div>
+  </section>
+
+  <div class="actions">
+    <button class="act" id="btnPrint" disabled>🖨 Печать этикеток</button>
+    <button class="act" id="btnIssue" disabled>✅ Выдать / списать</button>
+    <button class="act secondary" id="btnReturn" disabled>↩ Вернуть в программу</button>
+    <div class="selinfo" id="selinfo">Ничего не выбрано</div>
+  </div>
+
+  <div class="api-note">
+    Панель ничего не считает сама: остатки, деньги и движения товара — в локальной программе.
+    Выдача фиксируется и уходит туда по API. Этикетка — одновременно признак товара и учётный документ убытия.
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3>🖨 Предпросмотр этикеток</h3>
+    <div class="modal-sub">Термопринтер · ч/б · этикетка 58×40 мм · маркер контура в верхнем поле</div>
+    <div class="label-card" id="labelPreview"></div>
+    <div class="lab-samples">
+      <figure><img src="img/labels/etiketka-ozon.jpg" alt=""><figcaption>OZON</figcaption></figure>
+      <figure><img src="img/labels/etiketka-wb.jpg" alt=""><figcaption>WB</figcaption></figure>
+      <figure><img src="img/labels/etiketka-cdek.jpg" alt=""><figcaption>СДЭК</figcaption></figure>
+      <figure><img src="img/labels/etiketka-samovyvoz.jpg" alt=""><figcaption>САМОВЫВОЗ</figcaption></figure>
+      <figure><img src="img/labels/etiketka-prochie.jpg" alt=""><figcaption>ПРОЧИЕ</figcaption></figure>
+    </div>
+    <div class="row">
+      <button class="act secondary" id="mCancel">Отмена</button>
+      <button class="act" id="mPrint">Отправить на принтер</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ORDERS = [
+    { id:"С25-1041", store:"soyuz",  name:"Шайба регулировочная Ø30 / 1.05 мм", qty:12, spec:"зип-пакеты, 3 ячейки", due:null, img:null, contour:"WB" },
+    { id:"С25-1042", store:"soyuz",  name:"Цилиндр 75.00",                      qty:1,  spec:"зип-пакет, 1 ячейка",  due:null, img:null, contour:"СДЭК" },
+    { id:"GMS-887",  store:"gms",    name:"Наушники AirPods 2, БЕЛЫЕ",          qty:2,  spec:"транспортный пакет",   due:null, img:"img/airpods-2-white.jpg", contour:"OZON" },
+    { id:"GMS-890",  store:"gms",    name:"Триммер Vintage T-9",                qty:1,  spec:"транспортный пакет",   due:"до 16:00", img:"img/trimmer-vintage-t9.jpg", contour:"WB" },
+    { id:"GMS-893",  store:"gms",    name:"Триммер 10 Heads",                   qty:1,  spec:"транспортный пакет",   due:null, img:"img/trimmer-10-heads.jpg", contour:"OZON" },
+    { id:"GMS-895",  store:"gms",    name:"Наушники TWS, ЧЁРНЫЕ",               qty:1,  spec:"транспортный пакет",   due:null, img:"img/tws-black.jpg", contour:"OZON" },
+    { id:"KM-56",    store:"kmarket",name:"УШМ Bosch 230 · 5.5 кг",             qty:1,  spec:"коробка, брендирование", due:null, img:null, contour:"OZON" },
+    { id:"МОЙ-312",  store:"mine",   name:"Чехол iPhone",                       qty:4,  spec:"WB-этикетка",          due:null, img:null, contour:"WB" }
+  ];
+  const BADGE = { soyuz:["b-soyuz","СОЮЗ25"], gms:["b-gms","GMS"], kmarket:["b-kmarket","K-MARKET"], mine:["b-mine","Мой магазин"] };
+
+  let filter = "all";
+  let selected = new Set();
+  let issued = new Set();
+
+  const tbody = document.getElementById("tbody");
+  const chips = document.getElementById("chips");
+  const btnPrint = document.getElementById("btnPrint");
+  const btnIssue = document.getElementById("btnIssue");
+  const btnReturn = document.getElementById("btnReturn");
+  const selinfo = document.getElementById("selinfo");
+  const log = document.getElementById("log");
+  const overlay = document.getElementById("overlay");
+
+  function render() {
+    tbody.innerHTML = "";
+    let now = 0;
+    const perStore = {};
+    ORDERS.forEach(o => {
+      if (issued.has(o.id)) return;
+      perStore[o.store] = (perStore[o.store] || 0) + 1;
+      if (filter === "all" || filter === o.store) {
+        now++;
+        const tr = document.createElement("tr");
+        tr.className = "order" + (selected.has(o.id) ? " selected" : "");
+        const [cls, label] = BADGE[o.store];
+        tr.innerHTML =
+          `<td><input type="checkbox" ${selected.has(o.id) ? "checked" : ""}></td>` +
+          `<td><b>${o.id}</b><br><span class="badge ${cls}">${label}</span></td>` +
+          `<td>${o.img ? `<img class="thumb" src="${o.img}" alt="${o.name}">` : ""}${o.name}</td>` +
+          `<td><b>${o.qty}</b></td>` +
+          `<td><span class="spec">${o.spec}</span></td>` +
+          `<td>${o.due ? `<span class="timer">⏰ ${o.due}</span>` : ""}</td>`;
+        tr.onclick = () => {
+          selected.has(o.id) ? selected.delete(o.id) : selected.add(o.id);
+          render();
+        };
+        tbody.appendChild(tr);
+      }
+    });
+    document.getElementById("cntNow").textContent = now;
+    document.getElementById("cntIssued").textContent = issued.size;
+    document.querySelectorAll(".chip").forEach(ch => {
+      const s = ch.dataset.store;
+      const cnt = s === "all" ? Object.values(perStore).reduce((a,b)=>a+b,0) : (perStore[s] || 0);
+      ch.querySelector(".cnt").textContent = cnt;
+      ch.classList.toggle("on", filter === s);
+    });
+    const alarm = ORDERS.filter(o => o.due && !issued.has(o.id)).length;
+    document.getElementById("alarmCount").textContent = alarm;
+    const n = selected.size;
+    btnPrint.disabled = btnIssue.disabled = btnReturn.disabled = n === 0;
+    selinfo.textContent = n === 0 ? "Ничего не выбрано" : `Выбрано заказов: ${n}`;
+  }
+
+  chips.onclick = e => {
+    const ch = e.target.closest(".chip");
+    if (!ch) return;
+    filter = ch.dataset.store;
+    render();
+  };
+
+  document.getElementById("alarmBox").onclick = () => {
+    const first = ORDERS.find(o => o.due && !issued.has(o.id));
+    if (first) { filter = first.store; render(); }
+  };
+
+  function renderLabel() {
+    const o = ORDERS.find(x => selected.has(x.id)) || ORDERS[0];
+    document.getElementById("labelPreview").innerHTML =
+      `<div class="lab-top"><span class="lab-contour">${o.contour}</span><span>GMS · ПУЛ</span></div>` +
+      `<div class="lab-name">${o.name}</div>` +
+      `<div class="lab-fields"><span>ЗАКАЗОВ: 1</span><span>ШТУК: ${o.qty}</span></div>` +
+      `<div><div class="barcode"></div><div class="lab-num">0205313704-0233-1</div></div>`;
+  }
+
+  btnPrint.onclick = () => { renderLabel(); overlay.classList.add("show"); };
+  document.getElementById("mCancel").onclick = () => overlay.classList.remove("show");
+  document.getElementById("mPrint").onclick = () => {
+    overlay.classList.remove("show");
+    log.textContent = `Этикетки отправлены на принтер (${selected.size} заказ(ов)).`;
+  };
+
+  btnIssue.onclick = () => {
+    selected.forEach(id => issued.add(id));
+    log.textContent = `Выдано и списано: ${[...selected].join(", ")} → факт отправлен в локальную программу по API.`;
+    selected.clear();
+    render();
+  };
+
+  btnReturn.onclick = () => {
+    log.textContent = `Заказы ${[...selected].join(", ")} возвращены в локальную программу (статус снят).`;
+    selected.clear();
+    render();
+  };
+
+  render();
+</script>
+</body>
+</html>
